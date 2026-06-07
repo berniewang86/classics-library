@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">古典智慧文库</title>
+  <desc id="desc">深色底上的金色古字图标。</desc>
+  <rect width="512" height="512" rx="96" fill="#1e1610"/>
+  <rect x="52" y="52" width="408" height="408" rx="70" fill="#f5f0e8"/>
+  <rect x="84" y="84" width="344" height="344" rx="48" fill="#8b2020"/>
+  <text x="256" y="312" text-anchor="middle" font-family="STSong, SimSun, serif" font-size="176" font-weight="700" fill="#f1d18a">古</text>
+  <path d="M150 358h212" stroke="#f1d18a" stroke-width="16" stroke-linecap="round"/>
+</svg>

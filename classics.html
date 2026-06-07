@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e1610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="古典智慧">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="古典智慧文库，收录寒窑赋、钱本草、驭人经、诫子书，并保留文本核查与版本提示。">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./app-icon.svg">
+<title>古典智慧文库</title>
+<style>
+:root {
+  --paper:#f5f0e8; --paper-dark:#ede6d6; --ink:#2c1810; --ink-mid:#5c4033;
+  --ink-light:#8b6e5a; --red:#8b2020; --gold:#b8860b; --gold-light:#d4a017;
+  --border:#c9b99a; --border-light:#e0d5c0; --nav-width:240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#2c2218;font-family:"Noto Serif SC","STSong","SimSun",serif;color:var(--ink);min-height:100vh}
+#app{display:flex;min-height:100vh}
+#sidebar{width:var(--nav-width);background:#1e1610;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;border-right:2px solid #4a3828}
+#sidebar-header{padding:24px 16px 16px;border-bottom:1px solid #4a3828;text-align:center}
+#sidebar-header h1{color:var(--gold-light);font-size:18px;letter-spacing:4px;margin-bottom:4px}
+#sidebar-header p{color:#7a6555;font-size:11px;letter-spacing:2px}
+.nav-section{padding:8px 0;border-bottom:1px solid #2e221a}
+.nav-book-btn{width:100%;padding:9px 16px;background:none;border:none;color:var(--gold);font-size:13px;letter-spacing:3px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:inherit;text-align:left}
+.nav-book-btn:hover{color:var(--gold-light);background:#2a1e16}
+.nav-sub{display:none;padding-bottom:6px}
+.nav-sub.open{display:block}
+.nav-item{display:block;width:100%;padding:6px 16px 6px 28px;background:none;border:none;color:#9a8070;font-size:12px;cursor:pointer;letter-spacing:1px;font-family:inherit;text-align:left}
+.nav-item:hover{color:#c9b99a;background:#251810}
+#search-box{padding:12px 16px;border-bottom:1px solid #2e221a}
+#search-input{width:100%;background:#2a1e16;border:1px solid #4a3828;border-radius:4px;padding:6px 10px;color:#c9b99a;font-size:12px;font-family:inherit;outline:none}
+#search-input:focus{border-color:var(--gold)}
+#search-results{margin-top:6px;max-height:180px;overflow-y:auto}
+.sr-item{padding:5px 6px;font-size:11px;color:#9a8070;cursor:pointer;border-radius:3px;line-height:1.5}
+.sr-item:hover{background:#2a1e16;color:#c9b99a}
+.sr-item mark{background:transparent;color:var(--gold)}
+#main{margin-left:var(--nav-width);flex:1;padding:32px 40px;max-width:860px}
+.sec{display:none}
+.sec.active{display:block}
+.sec-head{margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--border);position:relative}
+.sec-head::after{content:'';position:absolute;bottom:-2px;left:0;width:60px;height:2px;background:var(--red)}
+.book-title{font-size:32px;color:var(--ink);letter-spacing:6px;margin-bottom:6px}
+.book-meta{font-size:13px;color:var(--ink-light);letter-spacing:2px}
+.card{background:var(--paper);border:1px solid var(--border);border-radius:6px;margin-bottom:18px;box-shadow:0 2px 12px rgba(44,24,16,.12);overflow:hidden;display:block}
+.card-head{padding:13px 18px;background:var(--paper-dark);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.card-head h3{font-size:14px;color:var(--ink-mid);letter-spacing:3px;display:flex;align-items:center;gap:8px}
+.ci{width:20px;height:20px;background:var(--red);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:white;flex-shrink:0}
+.ct{font-size:12px;color:var(--ink-light)}
+.card-body{padding:18px;display:none}
+.card-body.open{display:block}
+.orig{font-size:17px;line-height:2.4;color:var(--ink);letter-spacing:2px}
+.ann{position:relative;cursor:pointer;border-bottom:1px dashed var(--gold)}
+.ann:hover{color:var(--red)}
+.ann-popup{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#2c1810;color:#f0e8d8;font-size:12px;padding:8px 12px;border-radius:4px;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.4);line-height:1.6;max-width:220px;white-space:normal;text-align:left;pointer-events:none}
+.ann-popup::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#2c1810}
+.ann:hover .ann-popup{display:block}
+.pp{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border-light)}
+.pp:last-child{border-bottom:none;margin-bottom:0}
+.pp-o{font-size:16px;color:var(--ink);line-height:2;letter-spacing:1px;margin-bottom:7px;padding-left:12px;border-left:3px solid var(--red)}
+.pp-t{font-size:14px;color:var(--ink-mid);line-height:1.9;padding-left:12px;border-left:3px solid var(--border)}
+.auth-card{display:flex;gap:14px;background:var(--paper-dark);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:14px}
+.auth-icon{width:48px;height:48px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;flex-shrink:0}
+.auth-info h4{font-size:15px;color:var(--ink);margin-bottom:4px}
+.auth-info p{font-size:13px;color:var(--ink-light);line-height:1.7}
+.bg-text{font-size:14px;line-height:2;color:var(--ink-mid)}
+.bg-text p{margin-bottom:10px}
+.bg-text strong{color:var(--ink)}
+.source-note{background:#fff9f0;border:1px solid var(--border-light);border-left:4px solid var(--gold);border-radius:4px;padding:10px 12px;margin:0 0 14px;font-size:12px;line-height:1.8;color:var(--ink-mid);letter-spacing:1px}
+.source-note strong{color:var(--red)}
+.source-note a{color:var(--red);text-decoration:none;border-bottom:1px dashed var(--red)}
+.source-note a:hover{color:#a02828}
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.qc{background:var(--paper-dark);border:1px solid var(--border);border-radius:6px;padding:14px;position:relative;overflow:hidden}
+.qc::before{content:'"';position:absolute;top:-4px;right:8px;font-size:48px;color:var(--border);line-height:1}
+.qt{font-size:16px;color:var(--ink);line-height:1.8;letter-spacing:1px;margin-bottom:8px}
+.qtr{font-size:12px;color:var(--ink-light);line-height:1.7;border-top:1px solid var(--border-light);padding-top:7px;margin-top:6px}
+.qtag{display:inline-block;background:var(--red);color:white;font-size:10px;padding:2px 7px;border-radius:10px;margin-top:5px}
+.note-ta{width:100%;min-height:110px;background:#fff9f0;border:1px solid var(--border);border-radius:6px;padding:11px;font-family:inherit;font-size:14px;color:var(--ink);line-height:1.8;resize:vertical;outline:none}
+.note-ta:focus{border-color:var(--gold)}
+.note-save{margin-top:7px;padding:5px 16px;background:var(--red);color:white;border:none;border-radius:4px;font-family:inherit;font-size:13px;cursor:pointer;letter-spacing:1px}
+.note-save:hover{background:#a02828}
+.note-hint{display:inline-block;margin-left:10px;font-size:12px;color:var(--ink-light);opacity:0;transition:opacity .3s}
+.note-hint.show{opacity:1}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}
+.cmp th{background:var(--paper-dark);padding:9px 13px;text-align:left;color:var(--ink-mid);border:1px solid var(--border);letter-spacing:1px}
+.cmp td{padding:9px 13px;border:1px solid var(--border-light);color:var(--ink-mid);line-height:1.7;vertical-align:top}
+.cmp tr:nth-child(even) td{background:var(--paper-dark)}
+.tts-bar{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-light);margin-top:12px}
+.tts-btn{padding:5px 14px;background:var(--paper-dark);border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:12px;color:var(--ink-mid);cursor:pointer;letter-spacing:1px}
+.tts-btn:hover{background:var(--border-light)}
+.tts-btn.active{background:var(--red);color:white;border-color:var(--red)}
+.ch-nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.ch-btn{padding:5px 13px;background:var(--paper);border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:12px;color:var(--ink-mid);cursor:pointer;letter-spacing:1px;transition:all .15s}
+.ch-btn:hover{background:var(--paper-dark)}
+.ch-btn.active{background:var(--red);color:white;border-color:var(--red)}
+.yu-ch{display:none}
+.yu-ch.active{display:block}
+.nb{margin-top:14px;padding-top:11px;border-top:1px solid var(--border-light)}
+.nb-title{font-size:12px;color:var(--ink-light);letter-spacing:2px;margin-bottom:8px}
+.nb-item{font-size:13px;color:var(--ink-mid);line-height:1.8;margin-bottom:7px;padding-left:11px;border-left:2px solid var(--gold)}
+#home-sec.active{display:block}
+.home-intro{text-align:center;padding:50px 0 36px}
+.home-intro h2{font-size:26px;color:var(--ink);letter-spacing:6px;margin-bottom:10px}
+.home-intro p{font-size:14px;color:var(--ink-light);letter-spacing:2px;line-height:2}
+.bk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:28px 0}
+.bk-card{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:22px;cursor:pointer;box-shadow:0 2px 12px rgba(44,24,16,.12);transition:transform .2s}
+.bk-card:hover{transform:translateY(-2px)}
+.bk-card h3{font-size:22px;letter-spacing:5px;color:var(--ink);margin-bottom:5px}
+.bk-card .dyn{font-size:12px;color:var(--ink-light);letter-spacing:2px;margin-bottom:8px}
+.bk-card .desc{font-size:13px;color:var(--ink-mid);line-height:1.8}
+.theme-sec{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:18px;margin-bottom:18px}
+.theme-sec h3{font-size:13px;color:var(--ink-mid);letter-spacing:3px;margin-bottom:11px}
+.theme-tags{display:flex;flex-wrap:wrap;gap:7px}
+.ttag{padding:4px 13px;border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--ink-mid);cursor:pointer;background:var(--paper-dark);font-family:inherit}
+.ttag:hover,.ttag.active{background:var(--red);color:white;border-color:var(--red)}
+button,input,textarea{font-size:16px}
+button{touch-action:manipulation}
+@media (max-width: 760px){
+  :root{--nav-width:100%}
+  body{background:var(--paper-dark)}
+  #app{display:block;min-height:100vh}
+  #sidebar{position:sticky;top:0;left:auto;bottom:auto;width:100%;max-height:34vh;border-right:none;border-bottom:2px solid #4a3828}
+  #sidebar-header{display:none}
+  #sidebar-header h1{font-size:17px;letter-spacing:3px}
+  #sidebar-header p{font-size:10px}
+  #search-box{padding:10px 12px}
+  #search-input{min-height:42px;font-size:16px}
+  #search-results{max-height:120px}
+  .nav-book-btn{min-height:44px;padding:10px 14px;font-size:14px}
+  .nav-sub.open{display:none}
+  .nav-section.mobile-expanded .nav-sub{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;-webkit-overflow-scrolling:touch}
+  .nav-item{width:auto;min-height:40px;flex:0 0 auto;padding:8px 12px!important;border:1px solid #33261c;border-radius:5px;background:#251810;font-size:13px;white-space:nowrap}
+  #main{margin-left:0;max-width:none;padding:18px 12px 28px}
+  .sec-head{margin-bottom:18px;padding-bottom:12px}
+  .book-title{font-size:28px;letter-spacing:4px;line-height:1.25}
+  .book-meta{font-size:12px;line-height:1.8;letter-spacing:1px}
+  .home-intro{padding:30px 0 22px}
+  .home-intro h2{font-size:24px;letter-spacing:4px}
+  .home-intro p{font-size:13px;letter-spacing:1px}
+  .bk-grid{grid-template-columns:1fr;gap:12px;margin:18px 0}
+  .bk-card{padding:18px}
+  .bk-card h3{font-size:21px}
+  .card{border-radius:6px;margin-bottom:14px}
+  .card-head{padding:13px 14px;min-height:48px}
+  .card-head h3{font-size:14px;letter-spacing:1px;line-height:1.45}
+  .card-body{padding:15px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .orig{font-size:18px;line-height:2.25;letter-spacing:1px}
+  .pp-o{font-size:16px;line-height:1.9}
+  .pp-t,.bg-text{font-size:14px;line-height:1.9}
+  .source-note{font-size:13px;line-height:1.8}
+  .auth-card{gap:10px;padding:12px}
+  .auth-icon{width:42px;height:42px;font-size:18px}
+  .qg{grid-template-columns:1fr}
+  .note-ta{min-height:140px;font-size:16px}
+  .note-save,.tts-btn,.ch-btn,.ttag{min-height:42px;font-size:14px}
+  .ch-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .ch-btn{flex:0 0 auto}
+  .cmp{min-width:680px;font-size:13px}
+}
+@media (max-width: 420px){
+  #main{padding:14px 10px 24px}
+  #sidebar{max-height:36vh}
+  .book-title{font-size:25px}
+  .card-body{padding:13px}
+  .orig{font-size:17px;line-height:2.2}
+  .bk-card h3{font-size:20px}
+}
+@media print{
+  body{background:white}
+  #sidebar{display:none}
+  #main{margin:0;max-width:none;padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#1e1610}
+::-webkit-scrollbar-thumb{background:#4a3828;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>古典智慧</h1>
+    <p>文本核查版</p>
+  </div>
+  <div id="search-box">
+    <input type="text" id="search-input" placeholder="搜索原文、注释、主题…" oninput="doSearch(this.value)">
+    <div id="search-results"></div>
+  </div>
+  <div class="nav-section">
+    <button class="nav-item" onclick="showSec('home-sec')" style="padding-left:16px;color:#c9b99a;font-size:13px">&#127968; 书库首页</button>
+  </div>
+  <div class="nav-section">
+    <button class="nav-book-btn" onclick="toggleNav('nav-hy')">寒窑赋 &#9662;</button>
+    <div class="nav-sub open" id="nav-hy">
+      <button class="nav-item" onclick="showSec('hy-sec');openCard('hy-bg')">作者背景</button>
+      <button class="nav-item" onclick="showSec('hy-sec');openCard('hy-orig')">原文全文</button>
+      <button class="nav-item" onclick="showSec('hy-sec');openCard('hy-trans')">白话译文</button>
+      <button class="nav-item" onclick="showSec('hy-sec');openCard('hy-quotes')">金句摘录</button>
+      <button class="nav-item" onclick="showSec('hy-sec');openCard('hy-notes')">我的笔记</button>
+    </div>
+  </div>
+  <div class="nav-section">
+    <button class="nav-book-btn" onclick="toggleNav('nav-qian')">钱本草 &#9662;</button>
+    <div class="nav-sub open" id="nav-qian">
+      <button class="nav-item" onclick="showSec('qian-sec');openCard('qian-bg')">作者背景</button>
+      <button class="nav-item" onclick="showSec('qian-sec');openCard('qian-orig')">原文全文</button>
+      <button class="nav-item" onclick="showSec('qian-sec');openCard('qian-trans')">白话译文</button>
+      <button class="nav-item" onclick="showSec('qian-sec');openCard('qian-quotes')">金句摘录</button>
+      <button class="nav-item" onclick="showSec('qian-sec');openCard('qian-notes')">我的笔记</button>
+    </div>
+  </div>
+  <div class="nav-section">
+    <button class="nav-book-btn" onclick="toggleNav('nav-yu')">驭人经 &#9662;</button>
+    <div class="nav-sub open" id="nav-yu">
+      <button class="nav-item" onclick="showSec('yu-sec');openCard('yu-bg')">版本说明</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(0)">驭吏卷一</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(1)">驭才卷二</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(2)">驭士卷三</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(3)">驭忠卷四</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(4)">驭奸卷五</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(5)">驭智卷六</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(6)">驭愚卷七</button>
+      <button class="nav-item" onclick="showSec('yu-sec');setCh(7)">驭心卷八</button>
+      <button class="nav-item" onclick="showSec('yu-sec');openCard('yu-notes')">我的笔记</button>
+    </div>
+  </div>
+  <div class="nav-section">
+    <button class="nav-book-btn" onclick="toggleNav('nav-jie')">诫子书 &#9662;</button>
+    <div class="nav-sub open" id="nav-jie">
+      <button class="nav-item" onclick="showSec('jie-sec');openCard('jie-bg')">作者背景</button>
+      <button class="nav-item" onclick="showSec('jie-sec');openCard('jie-orig')">原文全文</button>
+      <button class="nav-item" onclick="showSec('jie-sec');openCard('jie-trans')">白话译文</button>
+      <button class="nav-item" onclick="showSec('jie-sec');openCard('jie-quotes')">金句摘录</button>
+      <button class="nav-item" onclick="showSec('jie-sec');openCard('jie-notes')">我的笔记</button>
+    </div>
+  </div>
+  <div class="nav-section">
+    <button class="nav-item" onclick="showSec('cmp-sec')" style="padding-left:16px;font-size:12px;color:#9a8070">&#9878; 文本核查对比</button>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- HOME -->
+<div id="home-sec" class="sec active">
+  <div class="home-intro">
+    <h2>古典智慧文库</h2>
+    <p>寒窑赋 &middot; 钱本草 &middot; 驭人经 &middot; 诫子书<br>研究版：区分正文、异文、存疑与现代整理</p>
+  </div>
+  <div class="bk-grid">
+    <div class="bk-card" onclick="showSec('hy-sec')">
+      <h3>寒窑赋</h3><div class="dyn">旧题吕蒙正 &middot; 归属存疑</div>
+      <div class="desc">又名《破窑赋》。本页采用通行本正文，并明确标注作者与版本风险。</div>
+    </div>
+    <div class="bk-card" onclick="showSec('qian-sec')">
+      <h3>钱本草</h3><div class="dyn">唐 &middot; 张说</div>
+      <div class="desc">据《全唐文》卷二二六校回正文，删除后人扩写与现代财富格言。</div>
+    </div>
+    <div class="bk-card" onclick="showSec('yu-sec')">
+      <h3>驭人经</h3><div class="dyn">指定整理本 &middot; 八卷</div>
+      <div class="desc">按指定版本收入驭吏、驭才、驭士、驭忠、驭奸、驭智、驭愚、驭心八卷，并保留版本待考提示。</div>
+    </div>
+    <div class="bk-card" onclick="showSec('jie-sec')">
+      <h3>诫子书</h3><div class="dyn">三国 &middot; 诸葛亮</div>
+      <div class="desc">保留传世正文，并标注“澹/淡”“慆/淫”“冶/治”等常见异文。</div>
+    </div>
+  </div>
+  <div class="theme-sec">
+    <h3>按主题浏览</h3>
+    <div class="theme-tags">
+      <button class="ttag" onclick="themeSearch('财富')">财富观</button>
+      <button class="ttag" onclick="themeSearch('命运')">命运</button>
+      <button class="ttag" onclick="themeSearch('用人')">用人之道</button>
+      <button class="ttag" onclick="themeSearch('修身')">修身</button>
+      <button class="ttag" onclick="themeSearch('惜时')">惜时</button>
+      <button class="ttag" onclick="themeSearch('处世')">处世</button>
+      <button class="ttag" onclick="themeSearch('德行')">德行</button>
+      <button class="ttag" onclick="themeSearch('志向')">志向</button>
+    </div>
+  </div>
+</div>
+
+<!-- 寒窑赋 -->
+<div id="hy-sec" class="sec">
+  <div class="sec-head">
+    <div class="book-title">寒窑赋</div>
+    <div class="book-meta">又名《破窑赋》&nbsp;|&nbsp; 旧题吕蒙正 &nbsp;|&nbsp; 作者与版本存疑 &nbsp;|&nbsp; 通行劝世文本</div>
+  </div>
+  <div class="card" id="hy-bg">
+    <div class="card-head" onclick="toggleCard('hy-bg')"><h3><span class="ci">人</span>作者背景与成书</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <div class="auth-card">
+        <div class="auth-icon">吕</div>
+        <div class="auth-info"><h4>旧题：吕蒙正（944—1011）</h4><p>北宋政治家，字圣功，太平兴国二年状元，官至宰相。本文虽长期托名吕蒙正流传，但研究使用时不宜直接认定为其亲作。</p></div>
+      </div>
+      <div class="bg-text">
+        <p><strong>核查结论：</strong>《寒窑赋》又常题《破窑赋》《劝世文》。它在民间流传很广，但其作者、成文时代、版本系统都有争议。作为研究文本，应写作“旧题吕蒙正”或“传为吕蒙正”，不能写成确定史实。</p>
+        <p><strong>版本处理：</strong>本页改采通行《破窑赋》文本，并保留“作者存疑”提示。正文可用于观察民间劝世文的流传形态，但若研究吕蒙正本人思想，必须另据《宋史》《名臣碑传琬琰之集》等正史、碑传材料。</p>
+        <p><strong>已删除内容：</strong>原页面中的若干现代劝善句、励志句不属于所核通行本正文，已不再作为《寒窑赋》原文呈现。</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="hy-orig">
+    <div class="card-head" onclick="toggleCard('hy-orig')"><h3><span class="ci">文</span>通行本正文（旧题吕蒙正，存疑）</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <div class="source-note"><strong>版本说明：</strong>据通行《破窑赋》文本整理。维基文库列作者为吕蒙正，但维基百科条目亦提示《宋史·吕蒙正传》未载寒窑事；因此本页只标“旧题/传为”，不作确定归属。</div>
+      <div class="orig" id="hy-orig-text">
+        <p>天有不测风云，人有旦夕祸福。蜈蚣百足，行不及蛇；雄鸡两翼，飞不过鸦；马有千里之程，无骑不能自往；人有冲天之志，非运不能自通。</p><br>
+        <p>盖闻：人生在世，富贵不能淫，贫贱不能移。文章盖世，孔子厄于陈邦；武略超群，太公钓于渭水。颜渊命短，殊非凶恶之徒；盗跖年长，岂是善良之辈。尧帝明圣，却生不肖之儿；瞽叟愚顽，反生大孝之子。</p><br>
+        <p>张良原是布衣，萧何称谓县吏。晏子身无五尺，封为齐国宰相；孔明居卧草庐，能作蜀汉军师。楚王虽雄，难免乌江自刎；汉王虽弱，竟有万里江山。李广有射虎之威，到老无封；冯唐有乘龙之才，一生不遇。韩信未遇之时，无一日三餐，及至运行，腰悬三尺玉印，一旦时衰，死于阴人之手。</p><br>
+        <p>有先贫而后富，有老壮而少衰。满腹文章，白发竟然不中；才疏学浅，少年及第登科。深院宫娥，运退反为妓妾；风流妓女，时来配作夫人。青春美女，却招愚蠢之夫；俊秀郎君，反配粗丑之妇。</p><br>
+        <p>蛟龙未遇，潜水于鱼鳖之间；君子失时，拱手于小人之下。衣服虽破，常存仪礼之容；面带忧愁，每抱怀安之量。时遭不遇，只宜安贫守分；心若不欺，必然扬眉吐气。初贫君子，天然骨骼生成；乍富小人，不脱贫寒肌体。</p><br>
+        <p>天不得时，日月无光；地不得时，草木不生；水不得时，风浪不平；人不得时，利运不通。注福注禄，命里已安排定，富贵谁不欲？人若不依根基八字，岂能为卿为相？</p><br>
+        <p>吾昔寓居洛阳，朝求僧餐，暮宿破窑，思衣不可遮其体，思食不可济其饥，上人憎，下人厌，人道我贱，非我不弃也。今居朝堂，官至极品，位置三公，身虽鞠躬于一人之下，而列职于千万人之上，有挞百僚之杖，有斩鄙吝之剑，思衣而有罗锦千箱，思食而有珍馐百味，出则壮士执鞭，入则佳人捧觞，上人宠，下人拥。人道我贵，非我之能也，此乃时也！运也！命也！</p><br>
+        <p>嗟呼！人生在世，富贵不可尽用，贫贱不可自欺，听由天地循环，周而复始焉。</p>
+      </div>
+      <div class="tts-bar"><button class="tts-btn" id="tts-hy-btn" onclick="doTTS('hy-orig-text',this)">&#9654; 朗读原文</button></div>
+    </div>
+  </div>
+  <div class="card" id="hy-trans">
+    <div class="card-head" onclick="toggleCard('hy-trans')"><h3><span class="ci">译</span>白话译文（对照）</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <div class="pp"><div class="pp-o">天有不测风云，人有旦夕祸福。</div><div class="pp-t">天空的风云变幻难以预测，人的祸福吉凶也在朝夕之间随时可能改变。</div></div>
+      <div class="pp"><div class="pp-o">马有千里之程，无骑不能自往；人有冲天之志，非运不能自通。</div><div class="pp-t">马虽能行千里，没有骑乘驱策也不能自行到达；人虽有高远志向，如果时运不通，也难以施展。</div></div>
+      <div class="pp"><div class="pp-o">文章盖世，孔子厄于陈邦；武略超群，太公钓于渭水。</div><div class="pp-t">孔子学问盖世，也曾困厄；姜太公谋略超群，也曾在渭水等待机会。文本用历史人物说明“遇”与“不遇”的反差。</div></div>
+      <div class="pp"><div class="pp-o">时遭不遇，只宜安贫守分。</div><div class="pp-t">处在不得志的时候，只宜安处贫困、守住本分。这是通行本中的句子，不同于原页面先前的现代化改写。</div></div>
+      <div class="pp"><div class="pp-o">天不得时，日月无光；地不得时，草木不生；水不得时，风浪不平；人不得时，利运不通。</div><div class="pp-t">文本以天、地、水、人并列，说万物皆受时运制约。这一段也是通行本核心段落。</div></div>
+      <div class="pp"><div class="pp-o">人道我贵，非我之能也，此乃时也！运也！命也！</div><div class="pp-t">众人说我显贵，不是我个人能力独致，而是时、运、命的作用。此为全文命运观的收束。</div></div>
+    </div>
+  </div>
+  <div class="card" id="hy-quotes">
+    <div class="card-head" onclick="toggleCard('hy-quotes')"><h3><span class="ci">句</span>金句摘录</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <div class="qg">
+        <div class="qc"><div class="qt">天有不测风云，人有旦夕祸福。</div><div class="qtr">世事难料，祸福无常，心存敬畏，方能从容。</div><span class="qtag">命运</span></div>
+        <div class="qc"><div class="qt">人有冲天之志，非运不能自通。</div><div class="qtr">通行本核心句，研究引用时应按所据版本逐字核对。</div><span class="qtag">时运</span></div>
+        <div class="qc"><div class="qt">时遭不遇，只宜安贫守分。</div><div class="qtr">研究引用时应按通行本记“安贫守分”。</div><span class="qtag">处世</span></div>
+        <div class="qc"><div class="qt">人不得时，利运不通。</div><div class="qtr">文本核心是“时、运、命”的劝世观。</div><span class="qtag">命运</span></div>
+        <div class="qc"><div class="qt">此乃时也！运也！命也！</div><div class="qtr">全文结尾用此句总括显达与困厄。</div><span class="qtag">时运</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="hy-notes">
+    <div class="card-head" onclick="toggleCard('hy-notes')"><h3><span class="ci">记</span>我的笔记</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <textarea class="note-ta" id="notes-hy" placeholder="在此记录你读《寒窑赋》的感悟…"></textarea><br>
+      <button class="note-save" onclick="saveNote('hy')">保存笔记</button><span class="note-hint" id="hint-hy">已保存</span>
+    </div>
+  </div>
+</div>
+
+<!-- 钱本草 -->
+<div id="qian-sec" class="sec">
+  <div class="sec-head">
+    <div class="book-title">钱本草</div>
+    <div class="book-meta">唐 &middot; 张说 &nbsp;|&nbsp; 收录《全唐文》卷二二六 &nbsp;|&nbsp; 财富伦理</div>
+  </div>
+  <div class="card" id="qian-bg">
+    <div class="card-head" onclick="toggleCard('qian-bg')"><h3><span class="ci">人</span>作者背景与成书</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <div class="auth-card">
+        <div class="auth-icon">张</div>
+        <div class="auth-info"><h4>张说（667—730）</h4><p>字道济，洛阳人。唐玄宗时期著名政治家、文学家，三度为相，封燕国公。才华横溢，与苏颋并称"燕许大手笔"。</p></div>
+      </div>
+      <div class="bg-text">
+        <p><strong>文献依据：</strong>《钱本草》见《全唐文》卷二二六，题张说。它用本草药性体例论钱，正文很短，重点在“积散合道”和仁、义、礼、信、智等德目。</p>
+        <p><strong>修订说明：</strong>原页面中若干扩写性财富格言不见于所核《全唐文》正文，已删除，避免混同现代演绎。</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="qian-orig">
+    <div class="card-head" onclick="toggleCard('qian-orig')"><h3><span class="ci">文</span>原文全文（含注释）</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <div class="source-note"><strong>版本说明：</strong>据《全唐文》卷二二六《钱本草》整理。为便于阅读，正文用简体字呈现；个别字如“困戹/困厄”按通行简化处理。</div>
+      <div class="orig" id="qian-orig-text">
+        <p>钱味甘，大热有毒，偏能驻颜，彩泽流润，善疗饥寒困厄之患，立验。能利邦国，污贤达，畏清廉。</p><br>
+        <p>贪婪者服之，以均平为良，如不均平，则冷热相激，令人霍乱。其药采无时，采至非理则伤神。此既流行，能役神灵，通鬼气。</p><br>
+        <p>如积而不散，则有水火盗贼之灾生；如散而不积，则有饥寒困厄之患至。一积一散谓之道，不以为珍谓之德，取与合宜谓之义，使无非分谓之礼，博施济众谓之仁，出不失期谓之信，入不妨己谓之智，以此七术精炼方可。</p><br>
+        <p>久而服之，令人长寿；若服之非理，则弱志伤神，切须忌之。</p>
+      </div>
+      <div class="tts-bar"><button class="tts-btn" id="tts-qian-btn" onclick="doTTS('qian-orig-text',this)">&#9654; 朗读原文</button></div>
+    </div>
+  </div>
+  <div class="card" id="qian-trans">
+    <div class="card-head" onclick="toggleCard('qian-trans')"><h3><span class="ci">译</span>白话译文（对照）</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <div class="pp"><div class="pp-o">钱味甘，大热有毒。</div><div class="pp-t">作者借本草药性说钱：钱能解困，也会伤人，所以称“有毒”。</div></div>
+      <div class="pp"><div class="pp-o">能利邦国，污贤达，畏清廉。</div><div class="pp-t">钱可以有益国家，也可能玷污贤达之人；清廉者不为钱所役，所以钱“畏清廉”。</div></div>
+      <div class="pp"><div class="pp-o">一积一散谓之道。</div><div class="pp-t">积蓄与散用都要适当，这才合乎“道”。此句是全文理财伦理的核心。</div></div>
+      <div class="pp"><div class="pp-o">取与合宜谓之义，使无非分谓之礼，博施济众谓之仁。</div><div class="pp-t">取得与给予合宜是义；不越非分是礼；广泛施予、救济众人是仁。</div></div>
+      <div class="pp"><div class="pp-o">若服之非理，则弱志伤神，切须忌之。</div><div class="pp-t">若使用金钱不合道理，就会削弱志气、损伤精神，必须戒慎。</div></div>
+    </div>
+  </div>
+  <div class="card" id="qian-quotes">
+    <div class="card-head" onclick="toggleCard('qian-quotes')"><h3><span class="ci">句</span>金句摘录</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <div class="qg">
+        <div class="qc"><div class="qt">钱味甘，大热有毒。</div><div class="qtr">《全唐文》正文开篇如此，不加逗号作“钱，味甘”。</div><span class="qtag">财富观</span></div>
+        <div class="qc"><div class="qt">能利邦国，污贤达，畏清廉。</div><div class="qtr">钱有利国与污人的两面，关键在用钱者。</div><span class="qtag">清廉</span></div>
+        <div class="qc"><div class="qt">一积一散谓之道。</div><div class="qtr">财富不是单纯积累，也不是任意散尽，而是积散得宜。</div><span class="qtag">财富观</span></div>
+        <div class="qc"><div class="qt">取与合宜谓之义。</div><div class="qtr">取财、予财都要合宜，才可称义。</div><span class="qtag">义</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="qian-notes">
+    <div class="card-head" onclick="toggleCard('qian-notes')"><h3><span class="ci">记</span>我的笔记</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <textarea class="note-ta" id="notes-qian" placeholder="在此记录你读《钱本草》的感悟…"></textarea><br>
+      <button class="note-save" onclick="saveNote('qian')">保存笔记</button><span class="note-hint" id="hint-qian">已保存</span>
+    </div>
+  </div>
+</div>
+
+<!-- 驭人经 -->
+<div id="yu-sec" class="sec">
+  <div class="sec-head">
+    <div class="book-title">驭人经</div>
+    <div class="book-meta">指定整理本 &nbsp;|&nbsp; 八卷 &nbsp;|&nbsp; 驭吏 &middot; 驭才 &middot; 驭士 &middot; 驭心</div>
+  </div>
+  <div class="card" id="yu-bg">
+    <div class="card-head" onclick="toggleCard('yu-bg')"><h3><span class="ci">本</span>版本说明</h3><span class="ct">▲</span></div>
+    <div class="card-body open">
+      <div class="source-note"><strong>采用说明：</strong>本页按你指定的《驭人经》八卷整理本收入正文。题名、作者和底本来源仍建议后续继续核验；页面先以“指定整理本”标注，避免写成已经确证的古籍定本。</div>
+      <div class="auth-card">
+        <div class="auth-icon">驭</div>
+        <div class="auth-info"><h4>《驭人经》八卷本</h4><p>卷目为驭吏、驭才、驭士、驭忠、驭奸、驭智、驭愚、驭心。正文照指定版本录入，未混入旧页面其他改写内容。</p></div>
+      </div>
+      <div class="bg-text">
+        <p><strong>研究提示：</strong>正式引用时，最好继续补上版本来源、出版信息或网页存档。当前页面先解决正文与版本统一的问题。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ch-nav">
+    <button class="ch-btn active" onclick="setCh(0)">驭吏</button>
+    <button class="ch-btn" onclick="setCh(1)">驭才</button>
+    <button class="ch-btn" onclick="setCh(2)">驭士</button>
+    <button class="ch-btn" onclick="setCh(3)">驭忠</button>
+    <button class="ch-btn" onclick="setCh(4)">驭奸</button>
+    <button class="ch-btn" onclick="setCh(5)">驭智</button>
+    <button class="ch-btn" onclick="setCh(6)">驭愚</button>
+    <button class="ch-btn" onclick="setCh(7)">驭心</button>
+  </div>
+
+  <div class="yu-ch active" id="yu-ch-0">
+    <div class="card" id="yu-roll-1" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-1')"><h3><span class="ci">一</span>驭吏卷一</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-0">
+          <p>吏不治，上无德也。吏不驭，上无术也。吏骄则斥之。吏狂则抑之。吏怠则警之。吏罪则罚之。明规当守，暗规勿废焉。君子无为，小人或成焉。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-0',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-1">
+    <div class="card" id="yu-roll-2" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-2')"><h3><span class="ci">二</span>驭才卷二</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-1">
+          <p>上驭才焉。下驭庸焉。才不侍昏主。庸不从贤者。驭才自明。驭庸自谦。举之勿遗。用之勿苛也。待之勿薄。罚之勿轻也。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-1',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-2">
+    <div class="card" id="yu-roll-3" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-3')"><h3><span class="ci">三</span>驭士卷三</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-2">
+          <p>驭人必驭士也。驭士必驭情也。敬士则和。礼士则友。蔑士则乱。辱士则敌。以文驭士，其术莫掩。以武驭士，其武莫扬。士贵己贵。士贱己贱矣。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-2',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-3">
+    <div class="card" id="yu-roll-4" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-4')"><h3><span class="ci">四</span>驭忠卷四</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-3">
+          <p>忠者直也，不驭则窘焉。忠者烈也，不驭则困焉。乱不责之。安不弃之。孤则援之。谤则宠之。私不驭忠。公堪改志也。赏不驭忠。旌堪励众也。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-3',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-4">
+    <div class="card" id="yu-roll-5" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-5')"><h3><span class="ci">五</span>驭奸卷五</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-4">
+          <p>奸不绝，惟驭少害也。奸不止，惟驭可制也。以利使奸。以智防奸。以力除奸。以忍容奸。君子不计恶。小人不虑果。罪隐不发。罪昭必惩矣。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-4',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-5">
+    <div class="card" id="yu-roll-6" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-6')"><h3><span class="ci">六</span>驭智卷六</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-5">
+          <p>智不服愚也。智不拒诚也。智者驭智，不以智取。尊者驭智，不以势迫。强者驭智，不以力较。智不及则纳谏。事不兴则恃智。不忌其失。惟记其功。智不负德者焉。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-5',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-6">
+    <div class="card" id="yu-roll-7" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-7')"><h3><span class="ci">七</span>驭愚卷七</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-6">
+          <p>愚者不悟，诈之。愚者不智，谋之。愚者不慎，误之。君子驭愚，施以惠也。小人驭愚，施以诺也。驭者勿愚也。大任不予。小诺勿许。蹇则近之。达则远之矣。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-6',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="yu-ch" id="yu-ch-7">
+    <div class="card" id="yu-roll-8" style="display:block">
+      <div class="card-head" onclick="toggleCard('yu-roll-8')"><h3><span class="ci">八</span>驭心卷八</h3><span class="ct">▲</span></div>
+      <div class="card-body open">
+        <div class="orig" id="yu-orig-7">
+          <p>不知其心，不驭其人也。不知其变，不驭其时也。君子拒恶。小人拒善。明主识人。庸主进私。不惜名。勿吝财。莫嫌仇。人皆堪驭焉。</p>
+        </div>
+        <div class="tts-bar"><button class="tts-btn" onclick="doTTS('yu-orig-7',this)">&#9654; 朗读</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="yu-notes">
+    <div class="card-head" onclick="toggleCard('yu-notes')"><h3><span class="ci">记</span>我的笔记</h3><span class="ct">▼</span></div>
+    <div class="card-body">
+      <textarea class="note-ta" id="notes-yu" placeholder="在此记录你读《驭人经》的感悟或版本核查笔记…"></textarea><br>
+      <button class="note-save" onclick="saveNote('yu')">保存笔记</button><span class="note-hint" id="hint-yu">已保存</span>
+    </div>
+  </div>
+</div>
+
+<!-- 诫子书 -->
+<div id="jie-sec" class="sec">
+  <div class="sec-head">
+    <div class="book-title">诫子书</div>
+    <div class="book-meta">三国·蜀汉 &middot; 诸葛亮 &nbsp;|&nbsp; 传世辑本文本 &nbsp;|&nbsp; 修身 &middot; 立志 &middot; 惜时</div>
+  </div>
+  <div class="card" id="jie-bg">
+    <div class="card-head" onclick="toggleCard('jie-bg')"><h3><span class="ci">人</span>作者背景与成书</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <div class="auth-card">
+        <div class="auth-icon">葛</div>
+        <div class="auth-info"><h4>诸葛亮（181—234）</h4><p>字孔明，号卧龙，山东琅琊人。三国时期蜀汉丞相，最杰出的政治家、军事家之一。"鞠躬尽瘁，死而后已"是其一生写照。</p></div>
+      </div>
+      <div class="bg-text">
+        <p><strong>文献定位：</strong>《诫子书》列入诸葛亮传世文集系统，是常见家训名篇。不同整理本存在若干异文，研究引用时应说明所据版本。</p>
+        <p><strong>本页处理：</strong>正文采用“澹泊、慆慢、冶性、志与岁去”的口径，并在注释中列出常见异文“淡泊、淫慢、治性、意与日去”。</p>
+        <p><strong>谨慎说明：</strong>“写给诸葛瞻”“建兴十二年”是通行解释，页面保留为背景说法；正式论文仍应在注释中标明依据的文集或教材整理本。</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="jie-orig">
+    <div class="card-head" onclick="toggleCard('jie-orig')"><h3><span class="ci">文</span>原文全文（含注释）</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <div class="source-note"><strong>版本说明：</strong>据维基文库《诫子书》及《诸葛亮集》目录核对。常见教材本多作“淡泊、淫慢、治性、意与日去”，本页在正文与注释中保留异文提示。</div>
+      <div class="orig" id="jie-orig-text">
+        <p><span class="ann">夫君子之行<span class="ann-popup">夫：发语词，无实义，用于引起下文。君子之行：君子的行为准则。</span></span>，静以<span class="ann">修身<span class="ann-popup">修身：通过自我约束、学习修养来提升品德，儒家八目之一。</span></span>，俭以养德。</p><br>
+        <p>非<span class="ann">澹泊<span class="ann-popup">澹泊：淡泊，不追求名利，心境平和宁静。出自老庄思想，后为儒道共同推崇。</span></span>无以明志，非<span class="ann">宁静<span class="ann-popup">宁静：心灵安宁平静，不被外物所扰。与澹泊相辅相成，是修身治学的前提。</span></span>无以致远。</p><br>
+        <p>夫学须静也，才须学也，非学无以广才，非<span class="ann">志<span class="ann-popup">志：志向，立定目标。没有坚定的志向，学习就会半途而废，才能无从发挥。</span></span>无以成学。</p><br>
+        <p><span class="ann">慆慢<span class="ann-popup">慆慢：放纵怠慢。常见异文作“淫慢”。</span></span>则不能励精，<span class="ann">险躁<span class="ann-popup">险躁：轻薄急躁。此处“冶性”常见异文作“治性”。</span></span>则不能冶性。</p><br>
+        <p>年与时驰，志与岁去，<span class="ann">遂成枯落<span class="ann-popup">遂成枯落：最终衰败零落。常见异文作“意与日去”。</span></span>，多不接世，悲守<span class="ann">穷庐<span class="ann-popup">穷庐：简陋的屋舍，引申为困窘处境。</span></span>，将复何及！</p>
+      </div>
+      <div class="tts-bar"><button class="tts-btn" id="tts-jie-btn" onclick="doTTS('jie-orig-text',this)">&#9654; 朗读原文</button></div>
+    </div>
+  </div>
+  <div class="card" id="jie-trans">
+    <div class="card-head" onclick="toggleCard('jie-trans')"><h3><span class="ci">译</span>白话译文（对照）</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <div class="pp"><div class="pp-o">夫君子之行，静以修身，俭以养德。</div><div class="pp-t">君子的行为准则，是用宁静来修养身心，用节俭来培养品德。</div></div>
+      <div class="pp"><div class="pp-o">非澹泊无以明志，非宁静无以致远。</div><div class="pp-t">不淡泊名利，就无法明确自己的志向；不保持内心宁静，就无法实现远大的目标。</div></div>
+      <div class="pp"><div class="pp-o">夫学须静也，才须学也，非学无以广才，非志无以成学。</div><div class="pp-t">学习必须心静专注，才能必须通过学习来增长，不学习就无法增长才干，没有坚定的志向就无法学有所成。</div></div>
+      <div class="pp"><div class="pp-o">慆慢则不能励精，险躁则不能冶性。</div><div class="pp-t">放纵怠慢就不能振奋精神，轻薄急躁就不能陶冶性情。通行教材常写作“淫慢”“治性”。</div></div>
+      <div class="pp"><div class="pp-o">年与时驰，志与岁去，遂成枯落，悲守穷庐，将复何及！</div><div class="pp-t">年岁随时间流逝，志向也随岁月消磨，最终衰败零落，困守陋室，后悔也来不及。</div></div>
+    </div>
+  </div>
+  <div class="card" id="jie-quotes">
+    <div class="card-head" onclick="toggleCard('jie-quotes')"><h3><span class="ci">句</span>金句摘录</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <div class="qg">
+        <div class="qc"><div class="qt">静以修身，俭以养德。</div><div class="qtr">修身靠静，养德靠俭，两字概括了自我修养的全部方法。</div><span class="qtag">修身</span></div>
+        <div class="qc"><div class="qt">非澹泊无以明志，非宁静无以致远。</div><div class="qtr">千古名联，道尽修身要诀——淡泊是明志的前提，宁静是致远的基础。</div><span class="qtag">志向</span></div>
+        <div class="qc"><div class="qt">非学无以广才，非志无以成学。</div><div class="qtr">才与学、志与学是互为因果的关系，缺一不可。</div><span class="qtag">学习</span></div>
+        <div class="qc"><div class="qt">年与时驰，志与岁去，将复何及！</div><div class="qtr">此处常见异文作“意与日去”，引用时应说明所据版本。</div><span class="qtag">惜时</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="jie-notes">
+    <div class="card-head" onclick="toggleCard('jie-notes')"><h3><span class="ci">记</span>我的笔记</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <textarea class="note-ta" id="notes-jie" placeholder="在此记录你读《诫子书》的感悟…"></textarea><br>
+      <button class="note-save" onclick="saveNote('jie')">保存笔记</button><span class="note-hint" id="hint-jie">已保存</span>
+    </div>
+  </div>
+</div>
+
+<!-- 横向对比 -->
+<div id="cmp-sec" class="sec">
+  <div class="sec-head">
+    <div class="book-title">文本核查对比</div>
+    <div class="book-meta">按研究可靠性比较四篇文本</div>
+  </div>
+  <div class="card" id="cmp1" style="display:block">
+    <div class="card-head" onclick="toggleCard('cmp1')"><h3><span class="ci">比</span>可靠性对比</h3><span class="ct">&#9650;</span></div>
+    <div class="card-body open">
+      <table class="cmp">
+        <tr><th>维度</th><th>寒窑赋/破窑赋</th><th>钱本草</th><th>驭人经</th><th>诫子书</th></tr>
+        <tr><td><strong>研究可靠性</strong></td><td>文本流传广，但作者归属存疑</td><td>可据《全唐文》卷二二六</td><td>按指定整理本收入，题名与底本来源待考</td><td>可据诸葛亮文集系统，需说明异文</td></tr>
+        <tr><td><strong>作者署名</strong></td><td>旧题吕蒙正，宜写“传为”</td><td>题张说</td><td>网上有冯道、张居正等说法，均需考证</td><td>题诸葛亮</td></tr>
+        <tr><td><strong>引用建议</strong></td><td>可研究民间劝世文，不宜直接论证吕蒙正思想</td><td>可引用，标明《全唐文》卷次</td><td>可作指定整理本文本使用；论证古籍身份前需补出处</td><td>可引用，标明所据版本及异文</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card" id="cmp2" style="display:block;margin-top:14px">
+    <div class="card-head" onclick="toggleCard('cmp2')"><h3><span class="ci">比</span>主题与风险</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <table class="cmp">
+        <tr><th>维度</th><th>寒窑赋/破窑赋</th><th>钱本草</th><th>驭人经</th><th>诫子书</th></tr>
+        <tr><td><strong>主题</strong></td><td>时、运、命与人生起伏</td><td>金钱的利害与取予之道</td><td>驭吏、驭才、驭士、驭心等用人之术</td><td>修身、治学、立志、惜时</td></tr>
+        <tr><td><strong>文本性质</strong></td><td>通俗劝世文</td><td>拟本草小品文</td><td>指定整理本，古籍归属仍待核验</td><td>家训书信体短文</td></tr>
+        <tr><td><strong>风险点</strong></td><td>容易误署为吕蒙正确定作品</td><td>容易混入后人扩写句</td><td>容易直接署为冯道、张居正或某一确定古籍定本</td><td>容易忽略版本异文</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card" id="cmp3" style="display:block;margin-top:14px">
+    <div class="card-head" onclick="toggleCard('cmp3')"><h3><span class="ci">比</span>研究使用建议</h3><span class="ct">&#9660;</span></div>
+    <div class="card-body">
+      <table class="cmp">
+        <tr><th></th><th>寒窑赋/破窑赋</th><th>钱本草</th><th>驭人经</th><th>诫子书</th></tr>
+        <tr><td><strong>当前处理</strong></td><td>保留通行本，并标作者存疑</td><td>保留《全唐文》正文</td><td>按你给的八卷本收入，并标底本待考</td><td>保留正文，并列异文</td></tr>
+        <tr><td><strong>正文状态</strong></td><td>通行本</td><td>校回古籍正文</td><td>指定整理本</td><td>辑本文本</td></tr>
+        <tr><td><strong>最需注意</strong></td><td>“旧题”不等于确证作者</td><td>勿加入现代财富格言</td><td>补版本来源后再作严格引用</td><td>引用时注明“澹/淡”等异文</td></tr>
+        <tr><td><strong>适用场景</strong></td><td>民间文学、劝世文本研究</td><td>唐文小品与财富伦理研究</td><td>用人思想文本整理、传播与版本研究</td><td>家训与修身思想研究</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script src="classics.js" defer></script>
+<script>
+function showSec(id){var a=document.querySelectorAll('.sec');for(var i=0;i<a.length;i++)a[i].classList.remove('active');var e=document.getElementById(id);if(e){e.classList.add('active');window.scrollTo(0,0);}}
+function toggleCard(id){var c=document.getElementById(id);if(!c)return;var b=c.querySelector('.card-body');var t=c.querySelector('.ct');if(!b)return;var o=b.classList.contains('open');b.classList.toggle('open',!o);if(t)t.textContent=o?'▼':'▲';}
+function openCard(id){var c=document.getElementById(id);if(!c)return;var b=c.querySelector('.card-body');var t=c.querySelector('.ct');if(b&&!b.classList.contains('open')){b.classList.add('open');if(t)t.textContent='▲';}setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'start'});},100);}
+function toggleNav(id){var e=document.getElementById(id);if(e)e.classList.toggle('open');}
+function setCh(idx){var b=document.querySelectorAll('.ch-btn');for(var i=0;i<b.length;i++)b[i].classList.toggle('active',i===idx);var c=document.querySelectorAll('.yu-ch');for(var i=0;i<c.length;i++)c[i].classList.toggle('active',i===idx);}
+var _tb=null;
+function doTTS(eid,btn){var e=typeof eid==='string'?document.getElementById(eid):eid;if(!e)return;var txt=e.textContent.replace(/\s+/g,' ').trim();if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();if(_tb){_tb.textContent='▶ 朗读';_tb.classList.remove('active');}if(_tb===btn){_tb=null;return;}}var u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=0.85;_tb=btn;btn.textContent='⏹ 停止朗读';btn.classList.add('active');u.onend=function(){btn.textContent='▶ 朗读';btn.classList.remove('active');_tb=null;};window.speechSynthesis.speak(u);}
+function saveNote(k){var t=document.getElementById('notes-'+k);if(!t)return;try{localStorage.setItem('cn-'+k,t.value);}catch(e){}var h=document.getElementById('hint-'+k);if(h){h.classList.add('show');setTimeout(function(){h.classList.remove('show');},2000);}}
+function loadNotes(){var ks=['hy','qian','yu','jie'];for(var i=0;i<ks.length;i++){var t=document.getElementById('notes-'+ks[i]);if(t)try{t.value=localStorage.getItem('cn-'+ks[i])||'';}catch(e){}}}
+var SI=[{b:'hy-sec',n:'寒窑赋',t:'天有不测风云，人有旦夕祸福',k:'命运 破窑赋 存疑'},{b:'hy-sec',n:'寒窑赋',t:'人有冲天之志，非运不能自通',k:'时运 志向'},{b:'hy-sec',n:'寒窑赋',t:'时遭不遇，只宜安贫守分',k:'处世 通行本'},{b:'qian-sec',n:'钱本草',t:'钱味甘，大热有毒',k:'财富 全唐文'},{b:'qian-sec',n:'钱本草',t:'一积一散谓之道',k:'财富 道'},{b:'qian-sec',n:'钱本草',t:'取与合宜谓之义',k:'财富 德行'},{b:'yu-sec',n:'驭人经',t:'吏不治，上无德也。吏不驭，上无术也。',k:'驭吏 指定整理本'},{b:'yu-sec',n:'驭人经',t:'上驭才焉。下驭庸焉。才不侍昏主。',k:'驭才 指定整理本'},{b:'yu-sec',n:'驭人经',t:'驭人必驭士也。驭士必驭情也。',k:'驭士 指定整理本'},{b:'yu-sec',n:'驭人经',t:'忠者直也，不驭则窘焉。忠者烈也，不驭则困焉。',k:'驭忠 指定整理本'},{b:'yu-sec',n:'驭人经',t:'奸不绝，惟驭少害也。奸不止，惟驭可制也。',k:'驭奸 指定整理本'},{b:'yu-sec',n:'驭人经',t:'智不服愚也。智不拒诚也。',k:'驭智 指定整理本'},{b:'yu-sec',n:'驭人经',t:'愚者不悟，诈之。愚者不智，谋之。',k:'驭愚 指定整理本'},{b:'yu-sec',n:'驭人经',t:'不知其心，不驭其人也。不知其变，不驭其时也。',k:'驭心 指定整理本'},{b:'jie-sec',n:'诫子书',t:'静以修身，俭以养德',k:'修身'},{b:'jie-sec',n:'诫子书',t:'非澹泊无以明志，非宁静无以致远',k:'志向 修身 异文'},{b:'jie-sec',n:'诫子书',t:'年与时驰，志与岁去，将复何及',k:'惜时 异文'}];
+function doSearch(q){var c=document.getElementById('search-results');if(!q){c.innerHTML='';return;}var r=[],i;for(i=0;i<SI.length;i++){var s=SI[i];if(s.t.indexOf(q)>=0||s.n.indexOf(q)>=0||s.k.indexOf(q)>=0)r.push(s);if(r.length>=7)break;}if(!r.length){c.innerHTML='<div class="sr-item">无匹配结果</div>';return;}var h='';for(i=0;i<r.length;i++){var x=r[i],hi=x.t.split(q).join('<mark>'+q+'</mark>');h+='<div class="sr-item" onclick="showSec(\''+x.b+'\')"><span style="color:var(--gold);font-size:10px">'+x.n+'</span><br>'+hi+'</div>';}c.innerHTML=h;}
+function themeSearch(q){var inp=document.getElementById('search-input');if(inp){inp.value=q;doSearch(q);}var tags=document.querySelectorAll('.ttag');for(var i=0;i<tags.length;i++)tags[i].classList.toggle('active',tags[i].textContent.trim().indexOf(q)>=0);}
+window.onload=function(){loadNotes();};
+</script>
+</body>
+</html>
