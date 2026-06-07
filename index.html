@@ -3,11 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="refresh" content="0; url=./classics.html">
 <title>古典智慧文库</title>
-<link rel="canonical" href="./classics.html">
+<script>
+(function () {
+  var isMobile = window.matchMedia("(max-width: 760px)").matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  var target = isMobile ? "./mobile.html" : "./classics.html";
+  location.replace(target + location.search + location.hash);
+})();
+</script>
 </head>
 <body>
-<p><a href="./classics.html">进入古典智慧文库</a></p>
+<p><a href="./mobile.html">手机版</a> · <a href="./classics.html">网页版</a></p>
 </body>
 </html>

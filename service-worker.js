@@ -1,9 +1,13 @@
-const CACHE_NAME = "classics-v2";
+const CACHE_NAME = "classics-v5";
 const ASSETS = [
   "./",
+  "./index.html",
+  "./mobile.html",
+  "./mobile.js",
   "./classics.html",
   "./classics.js",
   "./manifest.webmanifest",
+  "./service-worker.js",
   "./app-icon.svg"
 ];
 

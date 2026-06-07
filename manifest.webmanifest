@@ -2,11 +2,11 @@
   "name": "古典智慧文库",
   "short_name": "古典智慧",
   "description": "寒窑赋、钱本草、驭人经、诫子书的文本核查阅读页。",
-  "start_url": "./classics.html",
+  "start_url": "./mobile.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f0e8",
-  "theme_color": "#1e1610",
+  "background_color": "#f3efe5",
+  "theme_color": "#171717",
   "icons": [
     {
       "src": "./app-icon.svg",
