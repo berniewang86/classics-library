@@ -1,4 +1,4 @@
-const CACHE_NAME = "classics-v5";
+const CACHE_NAME = "classics-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -36,13 +36,16 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      return cached || fetch(event.request).then(function (response) {
+    caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
+      if (cached) return cached;
+      return fetch(event.request).then(function (response) {
         var copy = response.clone();
         caches.open(CACHE_NAME).then(function (cache) {
           cache.put(event.request, copy);
         });
         return response;
+      }).catch(function () {
+        return caches.match("./mobile.html");
       });
     })
   );
